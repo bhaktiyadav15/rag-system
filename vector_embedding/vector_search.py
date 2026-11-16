@@ -5,7 +5,7 @@ import qdrant_client
 from llama_index.core import VectorStoreIndex, SimpleDirectoryReader, StorageContext, Settings
 from llama_index.vector_stores.qdrant import QdrantVectorStore
 from llama_index.embeddings.huggingface import HuggingFaceEmbedding
-from llama_index.llms.gemini import Gemini
+from llama_index.llms.google_genai import GoogleGenAI
 
 # load environment variables
 load_dotenv()
@@ -14,7 +14,7 @@ load_dotenv()
 print("Loading embedding model...")
 Settings.embed_model = HuggingFaceEmbedding(model_name="BAAI/bge-small-en-v1.5")
 
-Settings.llm = Gemini(
+Settings.llm = GoogleGenAI(
     model = "models/gemini-3.5-flash-lite", 
     api_key = os.environ.get("GOOGLE_API_KEY")
 )
