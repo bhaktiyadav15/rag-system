@@ -69,7 +69,7 @@ def load_engines():
         ),
     )
 
-    # Phase 4 Router & Phase 5 Hybrid Engines
+    # Single Router & Hybrid Engines
     router_engine = RouterQueryEngine(
         selector=LLMSingleSelector.from_defaults(),
         query_engine_tools=[vector_tool, graph_tool],
@@ -90,7 +90,7 @@ def extract_trace(response, mode):
     """Pulls routing decisions or sub-question steps for display in the UI."""
     trace = {"mode": mode, "routing": None, "sources": []}
 
-    # Phase 4 selector reasoning (if present)
+    # Single Router selector reasoning (if present)
     if response.metadata and "selector_result" in response.metadata:
         sel = response.metadata["selector_result"]
         if getattr(sel, "selections", None):
@@ -98,7 +98,7 @@ def extract_trace(response, mode):
             tool_name = "vector_search (Qdrant)" if choice.index == 0 else "graph_search (Neo4j)"
             trace["routing"] = f"**Selected:** `{tool_name}` — {choice.reason}"
 
-    # Retrieved chunks or Phase 5 sub-question Q&A pairs
+    # Retrieved chunks or hybride engine sub-question Q&A pairs
     for node in getattr(response, "source_nodes", []):
         text = node.node.get_content().strip()
         score = getattr(node, "score", None)
@@ -113,9 +113,9 @@ with st.sidebar:
 
     engine_mode = st.radio(
         "Retrieval Architecture",
-        options=["Phase 5: Hybrid Sub-Question", "Phase 4: Single Router"],
+        options=["Hybrid: Hybrid Sub-Question", "Single: Single Router"],
         index=0,
-        help="Phase 4 picks one database per query. Phase 5 decomposes queries across both Qdrant and Neo4j.",
+        help="Single picks one database per query. Hybrid decomposes queries across both Qdrant and Neo4j.",
     )
 
     st.divider()
@@ -160,7 +160,7 @@ if prompt := st.chat_input("Ask across Jira tickets, GitHub PRs, Confluence, and
     with st.chat_message("user"):
         st.markdown(prompt)
 
-    active_engine = hybrid_engine if "Phase 5" in engine_mode else router_engine
+    active_engine = hybrid_engine if "Hybrid" in engine_mode else router_engine
 
     with st.chat_message("assistant"):
         with st.spinner(f"Running {engine_mode}..."):

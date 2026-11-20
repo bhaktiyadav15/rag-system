@@ -62,13 +62,13 @@ graph_tool = QueryEngineTool(
 )
 
 # Initialize Both Engines
-phase4_router = RouterQueryEngine(
+single_router = RouterQueryEngine(
     selector=LLMSingleSelector.from_defaults(),
     query_engine_tools=[vector_tool, graph_tool],
     verbose=False,
 )
 
-phase5_hybrid = SubQuestionQueryEngine.from_defaults(
+hybrid_engine = SubQuestionQueryEngine.from_defaults(
     query_engine_tools=[vector_tool, graph_tool],
     question_gen=LLMQuestionGenerator.from_defaults(llm=Settings.llm),
     use_async=False,
@@ -137,7 +137,7 @@ if __name__ == "__main__":
         for i, (category, question) in enumerate(TEST_QUESTIONS, start=1):
             print(f"\n[{i}/{len(TEST_QUESTIONS)}] ({category.upper()}) {question}")
 
-            for name, engine in [("Phase4_Router", phase4_router), ("Phase5_Hybrid", phase5_hybrid)]:
+            for name, engine in [("Single_Router", single_router), ("Hybrid_Engine", hybrid_engine)]:
                 print(f"  Running {name}...")
                 metrics = evaluate_engine(name, engine, question)
                 row = {"category": category, "question": question, **metrics}
