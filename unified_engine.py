@@ -24,7 +24,6 @@ Settings.embed_model = HuggingFaceEmbedding(model_name="BAAI/bge-small-en-v1.5")
 print("Initializing Databases...")
 
 # Connect to Qdrant (Vector)
-# Note: Update this to point to a persistent local path if you saved your Phase 2 index to disk
 qdrant_c = qdrant_client.QdrantClient(path="./qdrant_db")
 collection_name = "engineering_context"
 vector_store = QdrantVectorStore(client=qdrant_c, collection_name=collection_name)
