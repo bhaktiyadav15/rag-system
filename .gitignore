@@ -1,4 +1,5 @@
 *.csv
 *.env
 progress.md
-fictional_data/synthetic_data
+fictional_data/
+qdrant_db/

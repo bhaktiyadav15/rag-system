@@ -20,9 +20,9 @@ Settings.llm = GoogleGenAI(
 )
 
 # loading synthetic data
-print("Ingesting documents from synthetic_data/...")
+print("Ingesting documents from fictional_data/...")
 documents = SimpleDirectoryReader(
-    input_dir = "../fictional_data/synthetic_data", 
+    input_dir = "./fictional_data", 
     recursive = True
 ).load_data()
 print(f"Loaded {len(documents)} document chunks.")

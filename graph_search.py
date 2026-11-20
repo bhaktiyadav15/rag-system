@@ -31,7 +31,7 @@ graph_store = Neo4jPropertyGraphStore(
 # Load Synthetic Data
 print("Loading documents...")
 documents = SimpleDirectoryReader(
-    input_dir="../fictional_data/synthetic_data", 
+    input_dir="./fictional_data", 
     recursive=True
 ).load_data()
 
