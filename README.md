@@ -49,4 +49,4 @@ python3 hybrid_engine.py
 ```bash
 streamlit run app.py
 ```
-Open `http://localhost:8501` in your browser. Use the sidebar to toggle live between **Phase 4 (Single Router)** and **Phase 5 (Hybrid Sub-Question)** and inspect routing decisions, latency, and retrieved source nodes under each answer.
+Open `http://localhost:8501` in your browser. Use the sidebar to toggle live between **Single Router** and **Hybrid Sub-Question** and inspect routing decisions, latency, and retrieved source nodes under each answer.
