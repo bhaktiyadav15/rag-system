@@ -1,0 +1,13 @@
+Faker==40.54.0
+llama-index-core==0.14.26
+llama-index-llms-google-genai
+llama-index-embeddings-huggingface
+llama-index-vector-stores-qdrant
+llama-index-graph-stores-neo4j
+neo4j
+openai==3.57.0
+pandas==3.1.1
+pydantic==2.14.4
+python-dotenv==1.2.4
+qdrant-client==1.20.0
+streamlit==1.67.0
