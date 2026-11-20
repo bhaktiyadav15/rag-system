@@ -45,7 +45,7 @@ query_engine = index.as_query_engine(
 )
 
 if __name__ == "__main__":
-    print("\n✅ RAG System Ready!")
+    print("\nRAG System Ready!")
     print("Type 'exit' to quit.\n")
     
     while True:

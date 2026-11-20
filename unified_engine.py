@@ -90,7 +90,7 @@ query_engine = RouterQueryEngine(
 )
 
 if __name__ == "__main__":
-    print("\n✅ Unified Engineering Context Engine Ready!")
+    print("\nUnified Engineering Context Engine Ready!")
     
     while True:
         user_query = input("\nAsk your Unified Engine: ")
