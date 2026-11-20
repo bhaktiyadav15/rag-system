@@ -2,3 +2,4 @@
 *.env
 progress.md
 fictional_data/
+qdrant_db/
