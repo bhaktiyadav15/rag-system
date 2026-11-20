@@ -1,18 +1,18 @@
 import os
 import time
+
 import qdrant_client
 import streamlit as st
 from dotenv import load_dotenv
-
-from llama_index.core import Settings, VectorStoreIndex, PropertyGraphIndex
-from llama_index.llms.google_genai import GoogleGenAI
-from llama_index.embeddings.huggingface import HuggingFaceEmbedding
-from llama_index.vector_stores.qdrant import QdrantVectorStore
-from llama_index.graph_stores.neo4j import Neo4jPropertyGraphStore
-from llama_index.core.tools import QueryEngineTool, ToolMetadata
+from llama_index.core import PropertyGraphIndex, Settings, VectorStoreIndex
 from llama_index.core.query_engine import RouterQueryEngine, SubQuestionQueryEngine
-from llama_index.core.selectors import LLMSingleSelector
 from llama_index.core.question_gen import LLMQuestionGenerator
+from llama_index.core.selectors import LLMSingleSelector
+from llama_index.core.tools import QueryEngineTool, ToolMetadata
+from llama_index.embeddings.huggingface import HuggingFaceEmbedding
+from llama_index.graph_stores.neo4j import Neo4jPropertyGraphStore
+from llama_index.llms.google_genai import GoogleGenAI
+from llama_index.vector_stores.qdrant import QdrantVectorStore
 
 # --- Page Config ---
 st.set_page_config(
@@ -123,7 +123,7 @@ with st.sidebar:
     try:
         router_engine, hybrid_engine = load_engines()
         st.success("Qdrant (Local) & Neo4j (Bolt) Connected")
-    except Exception as e:
+    except Exception as e: # noqa: BLE001
         st.error(f"Database Connection Error:\n{e}")
         st.stop()
 
@@ -162,8 +162,10 @@ if prompt := st.chat_input("Ask across Jira tickets, GitHub PRs, Confluence, and
 
     active_engine = hybrid_engine if "Hybrid" in engine_mode else router_engine
 
-    with st.chat_message("assistant"):
-        with st.spinner(f"Running {engine_mode}..."):
+    with (
+        st.chat_message("assistant"), 
+        st.spinner(f"Running {engine_mode}...")
+    ):
             start_time = time.time()
             try:
                 response = active_engine.query(prompt)
@@ -186,7 +188,7 @@ if prompt := st.chat_input("Ask across Jira tickets, GitHub PRs, Confluence, and
                     "latency": latency,
                     "trace": trace,
                 })
-            except Exception as e:
+            except Exception as e: # noqa: BLE001
                 if "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e):
                     st.warning("Gemini Free-Tier rate limit (15 RPM) reached. Wait 30–60 seconds and try again.")
                 else:

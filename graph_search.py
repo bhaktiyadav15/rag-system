@@ -2,12 +2,11 @@ import os
 import time
 
 from dotenv import load_dotenv
-from llama_index.core import SimpleDirectoryReader, Settings
-from llama_index.core import PropertyGraphIndex
+from llama_index.core import PropertyGraphIndex, Settings, SimpleDirectoryReader
+from llama_index.core.indices.property_graph import SimpleLLMPathExtractor
+from llama_index.embeddings.huggingface import HuggingFaceEmbedding
 from llama_index.graph_stores.neo4j import Neo4jPropertyGraphStore
 from llama_index.llms.google_genai import GoogleGenAI
-from llama_index.embeddings.huggingface import HuggingFaceEmbedding
-from llama_index.core.indices.property_graph import SimpleLLMPathExtractor
 
 # Load Environment Variables
 load_dotenv()
@@ -58,10 +57,10 @@ for i, doc in enumerate(documents):
         # Sleep for 5 seconds (ensures max 12 requests per minute)
         print("Sleeping 5 seconds to respect Gemini rate limits...")
         time.sleep(5)
-    except Exception as e:
+    except Exception: # noqa: BLE001
         # If a single document is large and splits into multiple chunks, 
         # it might still trigger a 429. This catches it and waits for the quota to reset.
-        print(f"\nRate limit hit. Pausing for 120 seconds to reset quota...")
+        print("\nRate limit hit. Pausing for 120 seconds to reset quota...")
         time.sleep(120)
         index.insert(doc) # Retry the document
         print("Resuming...")

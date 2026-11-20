@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-syntax:
+    name: Lint & Syntax Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install Ruff
+        run: python -m pip install --upgrade ruff
+
+      - name: Run Ruff linter
+        run: ruff check .
+
+      - name: Check Python syntax
+        run: python -m py_compile *.py
+
+  dependency-check:
+    name: Dependency & Import Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      
+      - name: Run pytest suite
+        run: pytest -v
+
+      - name: Verify core imports
+        run: |
+          python -c "
+          import llama_index.core
+          from llama_index.llms.google_genai import GoogleGenAI
+          from llama_index.embeddings.huggingface import HuggingFaceEmbedding
+          from llama_index.vector_stores.qdrant import QdrantVectorStore
+          from llama_index.graph_stores.neo4j import Neo4jPropertyGraphStore
+          import qdrant_client, neo4j, streamlit, pandas
+          print('All core imports resolved successfully.')
+          "

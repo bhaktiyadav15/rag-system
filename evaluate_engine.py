@@ -1,19 +1,19 @@
-import os
 import csv
+import os
 import time
+
 import qdrant_client
 from dotenv import load_dotenv
-
-from llama_index.core import Settings, VectorStoreIndex, PropertyGraphIndex
-from llama_index.llms.google_genai import GoogleGenAI
-from llama_index.embeddings.huggingface import HuggingFaceEmbedding
-from llama_index.vector_stores.qdrant import QdrantVectorStore
-from llama_index.graph_stores.neo4j import Neo4jPropertyGraphStore
-from llama_index.core.tools import QueryEngineTool, ToolMetadata
-from llama_index.core.query_engine import RouterQueryEngine, SubQuestionQueryEngine
-from llama_index.core.selectors import LLMSingleSelector
-from llama_index.core.question_gen import LLMQuestionGenerator
+from llama_index.core import PropertyGraphIndex, Settings, VectorStoreIndex
 from llama_index.core.evaluation import FaithfulnessEvaluator, RelevancyEvaluator
+from llama_index.core.query_engine import RouterQueryEngine, SubQuestionQueryEngine
+from llama_index.core.question_gen import LLMQuestionGenerator
+from llama_index.core.selectors import LLMSingleSelector
+from llama_index.core.tools import QueryEngineTool, ToolMetadata
+from llama_index.embeddings.huggingface import HuggingFaceEmbedding
+from llama_index.graph_stores.neo4j import Neo4jPropertyGraphStore
+from llama_index.llms.google_genai import GoogleGenAI
+from llama_index.vector_stores.qdrant import QdrantVectorStore
 
 # 1. Load Environment & Settings
 load_dotenv()
@@ -90,7 +90,7 @@ def run_with_retry(fn, *args, **kwargs):
                 print("Rate limit hit. Sleeping 60s...")
                 time.sleep(60)
             else:
-                raise e
+                raise 
     raise RuntimeError("Exceeded max retries due to rate limits.")
 
 # Benchmark Test Set

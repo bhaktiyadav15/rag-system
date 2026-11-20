@@ -1,11 +1,16 @@
 import os
-from dotenv import load_dotenv
-import qdrant_client
 
-from llama_index.core import VectorStoreIndex, SimpleDirectoryReader, StorageContext, Settings
-from llama_index.vector_stores.qdrant import QdrantVectorStore
+import qdrant_client
+from dotenv import load_dotenv
+from llama_index.core import (
+    Settings,
+    SimpleDirectoryReader,
+    StorageContext,
+    VectorStoreIndex,
+)
 from llama_index.embeddings.huggingface import HuggingFaceEmbedding
 from llama_index.llms.google_genai import GoogleGenAI
+from llama_index.vector_stores.qdrant import QdrantVectorStore
 
 # load environment variables
 load_dotenv()

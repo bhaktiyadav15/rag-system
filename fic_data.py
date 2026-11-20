@@ -1,10 +1,11 @@
 import os
-import pandas as pd
 import time
+
+import pandas as pd
 from dotenv import load_dotenv
 from faker import Faker
-from pydantic import BaseModel
 from openai import OpenAI
+from pydantic import BaseModel
 
 load_dotenv()
 
@@ -143,7 +144,7 @@ if __name__ == "__main__":
             
             print(f"Success! Saved files for {ticket_id}.")
             
-        except Exception as e:
+        except Exception as e: # noqa: BLE001
             print(f"Failed to generate data for {ticket_id}. Error: {e}")
         
         if i < total_to_generate:
