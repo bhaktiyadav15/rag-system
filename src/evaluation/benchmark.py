@@ -63,7 +63,7 @@ def run_with_retry(fn: Callable[..., Any], *args: Any, max_retries: int = 3, **k
     for attempt in range(1, max_retries + 1):
         try:
             return fn(*args, **kwargs)
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             err_msg = str(e)
             if "429" in err_msg or "RESOURCE_EXHAUSTED" in err_msg:
                 print(f"[Rate Limit] Attempt {attempt}/{max_retries}. Sleeping 60s...")
