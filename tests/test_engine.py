@@ -1,13 +1,15 @@
 import os
-import time
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pandas as pd
 import pytest
 
+from src.evaluation.benchmark import run_with_retry
+
 
 def test_core_llamaindex_imports():
-    """Verify LlamaIndex core and plugin versions are aligned (catches ToolCallBlock-style conflicts)."""
+    """Verify LlamaIndex core and store/LLM/embedding plugins import cleanly."""
     from llama_index.core import PropertyGraphIndex, Settings, VectorStoreIndex
     from llama_index.core.query_engine import RouterQueryEngine, SubQuestionQueryEngine
     from llama_index.core.question_gen import LLMQuestionGenerator
@@ -31,7 +33,7 @@ def test_core_llamaindex_imports():
 
 
 def test_query_engine_tool_metadata():
-    """Ensure vector and graph tools initialize with valid metadata."""
+    """Ensure vector and graph QueryEngineTool objects initialize with valid metadata."""
     from llama_index.core.tools import QueryEngineTool, ToolMetadata
 
     mock_qe = MagicMock()
@@ -80,26 +82,27 @@ def test_subquestion_engine_initialization_with_mock_llm():
 
 
 def test_rate_limit_retry_helper():
-    """Verify 429 rate-limit errors trigger retries and succeed once the API recovers."""
-    def run_with_retry(fn, *args, **kwargs):
-        for _ in range(3):
-            try:
-                return fn(*args, **kwargs)
-            except Exception as e:
-                if "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e):
-                    time.sleep(60)
-                else:
-                    raise
-        raise RuntimeError("Exceeded max retries")
-
+    """Verify 429 rate-limit errors trigger backoff and succeed once recovered."""
     flaky_call = MagicMock(side_effect=[Exception("429 RESOURCE_EXHAUSTED"), "ok"])
 
     with patch("time.sleep", return_value=None) as mock_sleep:
-        result = run_with_retry(flaky_call)
+        result = run_with_retry(flaky_call, max_retries=3)
 
     assert result == "ok"
     assert flaky_call.call_count == 2
     mock_sleep.assert_called_once_with(60)
+
+
+def test_rate_limit_retry_reraises_non_quota_error():
+    """Verify non-429 exceptions propagate immediately without sleeping."""
+    failing_call = MagicMock(side_effect=ValueError("bad config"))
+
+    with patch("time.sleep", return_value=None) as mock_sleep, pytest.raises(
+        ValueError, match="bad config"
+    ):
+        run_with_retry(failing_call)
+
+    mock_sleep.assert_not_called()
 
 
 @pytest.mark.skipif(
@@ -107,9 +110,17 @@ def test_rate_limit_retry_helper():
     reason="benchmark_results.csv is generated locally and not tracked in CI",
 )
 def test_benchmark_csv_schema():
-    """If benchmark_results.csv is present, validate its required columns and metric bounds."""
-    df = pd.read_csv("benchmark_results.csv")
-    expected_cols = {"category", "question", "engine", "latency_sec", "faithful", "relevant", "answer"}
+    """Validate benchmark_results.csv columns and metric bounds when present."""
+    df = pd.read_csv(Path("benchmark_results.csv"))
+    expected_cols = {
+        "category",
+        "question",
+        "engine",
+        "latency_sec",
+        "faithful",
+        "relevant",
+        "answer",
+    }
     assert expected_cols.issubset(df.columns)
     assert df["faithful"].isin([0, 1]).all()
     assert df["relevant"].isin([0, 1]).all()
