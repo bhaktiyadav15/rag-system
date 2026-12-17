@@ -10,27 +10,20 @@ Developed as an M.Sc. Data Science project at **TU Dortmund**, this system bench
 
 ## System Architecture
 
-```text
-                        ┌──────────────────────────────────┐
-                        │      Streamlit UI (app.py)       │
-                        │  Chat + Routing Trace Inspector  │
-                        └────────────────┬─────────────────┘
-                                         │
-                        ┌────────────────▼─────────────────┐
-                        │     Orchestration (engines.py)   │
-                        │  • Single Router (LLMSingleSel.) │
-                        │  • Hybrid Sub-Question Engine    │
-                        └────────┬────────────────┬────────┘
-                                 │                │
-               ┌─────────────────▼──┐          ┌──▼─────────────────┐
-               │   vector_search    │          │    graph_search    │
-               │ (similarity_top_k=4│          │ (include_text=True)│
-               └─────────┬──────────┘          └──────────┬─────────┘
-                         │                                │
-               ┌─────────▼──────────┐          ┌──────────▼─────────┐
-               │   Qdrant (Local)   │          │   Neo4j 5 + APOC   │
-               │  BGE-small-en-v1.5 │          │ PropertyGraphIndex │
-               └────────────────────┘          └────────────────────┘
+```mermaid
+flowchart TD
+    UI["Streamlit UI (app.py)<br/>Chat + Routing Trace Inspector"]
+    ORCH["Orchestration (engines.py)<br/>Single Router & Hybrid Sub-Question Engine"]
+    VEC["vector_search<br/>(similarity_top_k=4)"]
+    GRAPH["graph_search<br/>(include_text=True)"]
+    QDRANT[("Qdrant (Local)<br/>BAAI/bge-small-en-v1.5")]
+    NEO4J[("Neo4j 5 + APOC<br/>PropertyGraphIndex")]
+
+    UI --> ORCH
+    ORCH --> VEC
+    ORCH --> GRAPH
+    VEC --> QDRANT
+    GRAPH --> NEO4J
 ```
 
 ### Core Stack
